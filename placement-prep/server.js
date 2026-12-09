@@ -10,6 +10,8 @@ const MIME_TYPES = {
     ".css": "text/css; charset=utf-8",
     ".html": "text/html; charset=utf-8",
     ".ico": "image/x-icon",
+    ".jpeg": "image/jpeg",
+    ".jpg": "image/jpeg",
     ".js": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
     ".png": "image/png",
@@ -172,7 +174,7 @@ function serveStatic(req, res, url) {
         }
 
         res.writeHead(200, {
-            "Content-Type": MIME_TYPES[path.extname(filePath)] || "application/octet-stream",
+            "Content-Type": MIME_TYPES[path.extname(filePath).toLowerCase()] || "application/octet-stream",
             "Content-Length": content.length,
         });
         res.end(req.method === "HEAD" ? undefined : content);
