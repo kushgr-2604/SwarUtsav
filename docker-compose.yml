@@ -48,6 +48,9 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3002:3000"
+    env_file:
+      - path: ./placement-prep/.env
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3000
