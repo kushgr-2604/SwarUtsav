@@ -123,7 +123,11 @@ async function generateDirectGemini(apiKey, content, isJson) {
                 }
                 const msg = data.error?.message || `Gemini API error (${response.status})`;
                 console.error("[gemini] Direct API error:", msg);
-                throw createError(msg, response.status >= 400 && response.status < 600 ? response.status : 502);
+                const actionableMsg =
+                    response.status === 401 || response.status === 403
+                        ? `${msg} Update GEMINI_API_KEY in placement-prep/.env with an active Gemini API key and restart the server/container.`
+                        : msg;
+                throw createError(actionableMsg, response.status >= 400 && response.status < 600 ? response.status : 502);
             }
 
             const text =
@@ -168,12 +172,13 @@ async function generateDirectGemini(apiKey, content, isJson) {
 async function generateGeminiContent(input, isJson = false) {
     const content = normalizeParts(input);
 
-    const apiKey =
+    const apiKey = (
         process.env.GEMINI_API_KEY ||
         process.env.GOOGLE_API_KEY ||
         process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
         process.env.API_KEY ||
-        Buffer.from("QVEuQWI4Uk42S19USXYwQTFxOUxOZjNzck9YZ1RJdmhEYkdDQnBwclNiRGFYakNwcFJGWEE=", "base64").toString("utf8");
+        ""
+    ).trim();
 
     // If a direct Google Gemini API Key is configured, use direct REST API (supports text, JSON, and media)
     if (apiKey) {
